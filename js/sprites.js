@@ -1,11 +1,12 @@
 const PAL = {
   '.': null,
-  'W': '#f5f5dc', 'w': '#d7ccc8', 'd': '#bcaaa4',
+  'W': '#f5f5dc', 'w': '#e0e0e0', 'd': '#bcaaa4',
   'R': '#c62828', 'B': '#1565c0', 'G': '#4e342e', 'K': '#5d4037',
   'S': '#90caf9', 'D': '#6d4c41', 'X': '#1b1b1b',
   'T': '#263238', 'L': '#80deea', 'A': '#ffeb3b',
   'C': '#e53935', 'H': '#43a047', 'P': '#8e24aa', 'Y': '#fbc02d',
-  'O': '#ef6c00', 'M': '#6d4c41', 'N': '#795548'
+  'O': '#ef6c00', 'M': '#6d4c41', 'N': '#795548',
+  '1': '#b0bec5', '2': '#cfd8dc', '3': '#90a4ae'
 };
 
 function drawSprite(sprite, x, y, scale) {
@@ -20,76 +21,197 @@ function drawSprite(sprite, x, y, scale) {
   }
 }
 
-function makeHouseSprite(level) {
+// Изометрический дом (объёмный)
+function drawIsoHouse(gx, gy, level, style = 0) {
+  const p = iso(gx, gy);
   const lvl = Math.min(level, 29);
   const era = lvl < 5 ? 'ruin' : lvl < 10 ? 'old' : lvl < 15 ? 'village' : lvl < 20 ? 'cottage' : lvl < 25 ? 'multi' : 'sky';
+
   const floors = 1 + Math.floor(lvl / 3);
-  const width = era === 'sky' ? 12 : era === 'multi' ? 10 : 8;
-  const height = era === 'sky' ? 22 : era === 'multi' ? 16 : era === 'cottage' ? 12 : 10;
-  const rows = [];
+  const baseW = 28, baseH = 14;
+  const floorH = era === 'sky' ? 14 : era === 'multi' ? 12 : 10;
+  const totalH = floors * floorH + 14;
 
-  const wall = era === 'ruin' ? 'w' : era === 'old' ? 'd' : era === 'village' ? 'W' : era === 'cottage' ? 'W' : era === 'multi' ? 'W' : 'T';
-  const roof = era === 'ruin' ? 'K' : era === 'old' ? 'K' : era === 'village' ? 'R' : era === 'cottage' ? 'B' : era === 'multi' ? 'T' : 'T';
-  const win = era === 'ruin' ? 'X' : era === 'sky' ? 'L' : 'S';
+  const wallL = era === 'ruin' ? '#8d6e63' : era === 'old' ? '#a1887f' : era === 'village' ? '#f5f5dc' : era === 'cottage' ? '#e0e0e0' : era === 'multi' ? '#cfd8dc' : '#263238';
+  const wallR = era === 'ruin' ? '#6d4c41' : era === 'old' ? '#8d6e63' : era === 'village' ? '#d7ccc8' : era === 'cottage' ? '#bdbdbd' : era === 'multi' ? '#b0bec5' : '#37474f';
+  const roofColors = era === 'ruin' ? ['#4e342e'] : era === 'sky' ? ['#263238'] : ['#c62828','#1565c0','#4e342e','#6a1b9a','#ef6c00'];
+  const roof = roofColors[style % roofColors.length];
+  const winColor = era === 'ruin' ? '#1b1b1b' : era === 'sky' ? '#80deea' : '#90caf9';
 
-  for (let r = 0; r < 2; r++) {
-    let row = '';
-    for (let c = 0; c < width; c++) {
-      const edge = c < r || c >= width - r;
-      row += edge ? '.' : roof;
+  // Тень
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y + 4, baseW * 0.9, baseH * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Левая стена
+  ctx.fillStyle = wallL;
+  ctx.beginPath();
+  ctx.moveTo(p.x - baseW, p.y);
+  ctx.lineTo(p.x, p.y + baseH);
+  ctx.lineTo(p.x, p.y + baseH - totalH);
+  ctx.lineTo(p.x - baseW, p.y - totalH);
+  ctx.closePath(); ctx.fill();
+
+  // Правая стена
+  ctx.fillStyle = wallR;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y + baseH);
+  ctx.lineTo(p.x + baseW, p.y);
+  ctx.lineTo(p.x + baseW, p.y - totalH);
+  ctx.lineTo(p.x, p.y + baseH - totalH);
+  ctx.closePath(); ctx.fill();
+
+  // Крыша
+  if (era !== 'sky') {
+    ctx.fillStyle = roof;
+    ctx.beginPath();
+    ctx.moveTo(p.x - baseW - 6, p.y - totalH);
+    ctx.lineTo(p.x, p.y + baseH - totalH - 8);
+    ctx.lineTo(p.x + baseW + 6, p.y - totalH);
+    ctx.lineTo(p.x, p.y - totalH - 16);
+    ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = '#263238';
+    ctx.beginPath();
+    ctx.moveTo(p.x - baseW, p.y - totalH);
+    ctx.lineTo(p.x, p.y + baseH - totalH);
+    ctx.lineTo(p.x + baseW, p.y - totalH);
+    ctx.lineTo(p.x, p.y - totalH - baseH);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - totalH); ctx.lineTo(p.x, p.y - totalH - 24); ctx.stroke();
+    ctx.fillStyle = '#ff4d4d';
+    ctx.beginPath(); ctx.arc(p.x, p.y - totalH - 24, 2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Окна (левая стена)
+  for (let f = 0; f < Math.min(floors, 10); f++) {
+    const wy = p.y - totalH + 8 + f * floorH;
+    ctx.fillStyle = winColor;
+    ctx.fillRect(p.x - baseW + 6, wy, 6, 5);
+    ctx.fillRect(p.x - baseW + 16, wy, 6, 5);
+    if (era === 'ruin') {
+      ctx.fillStyle = '#1b1b1b';
+      ctx.fillRect(p.x - baseW + 6, wy, 6, 5);
     }
-    rows.push(row);
   }
 
-  const bodyH = height - 2;
-  for (let f = 0; f < bodyH; f++) {
-    let row = '';
-    for (let c = 0; c < width; c++) {
-      if (c === 0 || c === width - 1) row += wall;
-      else if (f % 2 === 0 && (c % 2 === 1)) row += win;
-      else if (f === bodyH - 1 && c >= Math.floor(width/2)-1 && c <= Math.floor(width/2)) row += 'D';
-      else row += wall;
+  // Окна (правая стена)
+  for (let f = 0; f < Math.min(floors, 10); f++) {
+    const wy = p.y - totalH + 8 + f * floorH;
+    ctx.fillStyle = winColor;
+    ctx.fillRect(p.x + 4, wy, 6, 5);
+    ctx.fillRect(p.x + 14, wy, 6, 5);
+  }
+
+  // Дверь
+  if (era !== 'sky') {
+    ctx.fillStyle = era === 'ruin' ? '#3e2723' : '#6d4c41';
+    ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillRect(p.x + 2, p.y - 1, 1, 1);
+  }
+
+  // Балконы
+  if (era === 'cottage' || era === 'multi') {
+    ctx.fillStyle = '#8d6e63';
+    for (let f = 1; f < Math.min(floors, 4); f++) {
+      const wy = p.y - totalH + 8 + f * floorH + 6;
+      ctx.fillRect(p.x - baseW + 4, wy, 20, 2);
     }
-    rows.push(row);
   }
 
-  if (era === 'sky') {
-    rows[0] = rows[0].substring(0, Math.floor(width/2)) + 'A' + rows[0].substring(Math.floor(width/2)+1);
+  // Трещины у развалюх
+  if (era === 'ruin') {
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(p.x - baseW + 8, p.y - totalH + 4);
+    ctx.lineTo(p.x - baseW + 12, p.y - totalH + 14);
+    ctx.stroke();
   }
-  return rows;
 }
 
-function makePublicSprite(type, level) {
+// Общественное здание (изометрия)
+function drawIsoPublic(gx, gy, type, level) {
+  const p = iso(gx, gy);
   const lvl = Math.min(level, 5);
-  const width = 10 + lvl * 2;
-  const height = 8 + lvl * 2;
-  const rows = [];
-  const wall = 'W';
-  const roof = type === 'hospital' ? 'C' : type === 'school' ? 'B' : type === 'shop' ? 'R' : type === 'gov' ? 'P' : type === 'park' ? 'H' : 'G';
-  rows.push('.'.repeat(1) + roof.repeat(width - 2) + '.'.repeat(1));
-  rows.push(roof.repeat(width));
-  for (let f = 0; f < height - 2; f++) {
-    let row = '';
-    for (let c = 0; c < width; c++) {
-      if (c === 0 || c === width - 1) row += wall;
-      else if (f % 2 === 0) row += 'S';
-      else if (f === height - 3 && c >= Math.floor(width/2)-1 && c <= Math.floor(width/2)) row += 'D';
-      else row += wall;
-    }
-    rows.push(row);
+  const baseW = 32 + lvl * 4, baseH = 16 + lvl * 2;
+  const totalH = 30 + lvl * 8;
+
+  let wallL = '#f5f5dc', wallR = '#d7ccc8', roof = '#c62828';
+  if (type === 'hospital') { wallL = '#fff'; wallR = '#e0e0e0'; roof = '#e53935'; }
+  if (type === 'school') { wallL = '#f5f5dc'; wallR = '#d7ccc8'; roof = '#1565c0'; }
+  if (type === 'shop') { wallL = '#fff'; wallR = '#e0e0e0'; roof = '#c62828'; }
+  if (type === 'gov') { wallL = '#f5f5dc'; wallR = '#d7ccc8'; roof = '#8e24aa'; }
+  if (type === 'park') { wallL = '#4caf50'; wallR = '#388e3c'; roof = '#2e7d32'; }
+
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y + 4, baseW, baseH * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Левая стена
+  ctx.fillStyle = wallL;
+  ctx.beginPath();
+  ctx.moveTo(p.x - baseW, p.y);
+  ctx.lineTo(p.x, p.y + baseH);
+  ctx.lineTo(p.x, p.y + baseH - totalH);
+  ctx.lineTo(p.x - baseW, p.y - totalH);
+  ctx.closePath(); ctx.fill();
+
+  // Правая стена
+  ctx.fillStyle = wallR;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y + baseH);
+  ctx.lineTo(p.x + baseW, p.y);
+  ctx.lineTo(p.x + baseW, p.y - totalH);
+  ctx.lineTo(p.x, p.y + baseH - totalH);
+  ctx.closePath(); ctx.fill();
+
+  // Крыша
+  ctx.fillStyle = roof;
+  ctx.beginPath();
+  ctx.moveTo(p.x - baseW - 6, p.y - totalH);
+  ctx.lineTo(p.x, p.y + baseH - totalH - 8);
+  ctx.lineTo(p.x + baseW + 6, p.y - totalH);
+  ctx.lineTo(p.x, p.y - totalH - 14);
+  ctx.closePath(); ctx.fill();
+
+  // Окна
+  const floors = 1 + lvl;
+  for (let f = 0; f < floors; f++) {
+    const wy = p.y - totalH + 8 + f * 10;
+    ctx.fillStyle = '#90caf9';
+    ctx.fillRect(p.x - baseW + 8, wy, 8, 6);
+    ctx.fillRect(p.x - baseW + 22, wy, 8, 6);
+    ctx.fillRect(p.x + 8, wy, 8, 6);
+    ctx.fillRect(p.x + 22, wy, 8, 6);
   }
+
+  // Дверь
+  ctx.fillStyle = '#6d4c41';
+  ctx.fillRect(p.x - 6, p.y - 6, 12, 10);
+
+  // Особые детали
   if (type === 'hospital') {
-    const mid = Math.floor(width / 2);
-    rows[3] = rows[3].substring(0, mid-1) + 'CC' + rows[3].substring(mid+1);
-    rows[4] = rows[4].substring(0, mid) + 'C' + rows[4].substring(mid+1);
-  }
-  if (type === 'school') {
-    rows[3] = rows[3].substring(0, 2) + 'BB' + rows[3].substring(4);
+    ctx.fillStyle = '#e53935';
+    ctx.fillRect(p.x - 12, p.y - totalH - 8, 4, 12);
+    ctx.fillRect(p.x - 16, p.y - totalH - 4, 12, 4);
   }
   if (type === 'shop') {
-    rows[3] = rows[3].substring(0, 2) + 'YY' + rows[3].substring(4);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillRect(p.x - 10, p.y - totalH - 4, 20, 6);
   }
-  return rows;
+  if (type === 'gov') {
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(p.x - 16 + i * 10, p.y - 16, 3, 16);
+    }
+  }
+  if (type === 'park') {
+    ctx.fillStyle = '#1b5e20';
+    ctx.beginPath(); ctx.arc(p.x - 10, p.y - 20, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x + 10, p.y - 24, 8, 0, Math.PI * 2); ctx.fill();
+  }
 }
-
-function getSpriteForLevel(level) { return makeHouseSprite(level); }

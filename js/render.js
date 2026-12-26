@@ -38,7 +38,7 @@ function draw() {
   ctx.rotate(cam.angle);
   ctx.scale(cam.zoom, cam.zoom);
 
-  const groundW = 2000, groundH = 1000;
+  const groundW = 2200, groundH = 1100;
   ctx.fillStyle = '#4caf50';
   ctx.beginPath();
   ctx.moveTo(0, -groundH / 2);
@@ -48,14 +48,27 @@ function draw() {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#2196f3';
+  for (let i = 0; i < 200; i++) {
+    const x = (Math.random() - 0.5) * groundW * 0.9;
+    const y = (Math.random() - 0.5) * groundH * 0.9;
+    ctx.fillStyle = Math.random() > 0.5 ? '#43a047' : '#66bb6a';
+    ctx.fillRect(x, y, 3, 2);
+  }
+
+  ctx.fillStyle = '#1976d2';
   ctx.beginPath();
   ctx.ellipse(180, 80, 220, 50, 0.3, 0, Math.PI * 2);
   ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  for (let i = 0; i < 12; i++) {
+    ctx.fillRect(100 + i * 14, 70 + Math.sin(i) * 8, 10, 2);
+  }
   ctx.fillStyle = '#9e9e9e';
   ctx.fillRect(140, 40, 120, 12);
   ctx.fillStyle = '#757575';
   ctx.fillRect(140, 40, 120, 3);
+  ctx.fillStyle = '#616161';
+  ctx.fillRect(140, 52, 120, 2);
 
   const roadLvl = state.levels.road || 0;
   const roadColor = roadLvl >= 3 ? '#424242' : roadLvl >= 1 ? '#8d6e63' : '#a1887f';
@@ -66,6 +79,18 @@ function draw() {
   ctx.moveTo(-12 * TILE_W / 2, 0); ctx.lineTo(12 * TILE_W / 2, 0);
   ctx.moveTo(0, -12 * TILE_H / 2); ctx.lineTo(0, 12 * TILE_H / 2);
   ctx.stroke();
+
+  if (roadLvl >= 2) {
+    ctx.strokeStyle = '#e0e0e0';
+    ctx.lineWidth = 1;
+    const off = roadWidth * TILE_W / 4;
+    ctx.beginPath();
+    ctx.moveTo(-12 * TILE_W / 2, -off); ctx.lineTo(12 * TILE_W / 2, -off);
+    ctx.moveTo(-12 * TILE_W / 2, off); ctx.lineTo(12 * TILE_W / 2, off);
+    ctx.moveTo(-off, -12 * TILE_H / 2); ctx.lineTo(-off, 12 * TILE_H / 2);
+    ctx.moveTo(off, -12 * TILE_H / 2); ctx.lineTo(off, 12 * TILE_H / 2);
+    ctx.stroke();
+  }
 
   if (roadLvl >= 2) {
     ctx.strokeStyle = '#fff';
@@ -90,7 +115,7 @@ function draw() {
     drawBench(1.2 * TILE_W / 2, 3 * TILE_H / 2);
   }
 
-  const trees = [[-6, -4], [-5, 5], [5, -5], [6, 4], [-4, -6], [4, 6]];
+  const trees = [[-6, -4], [-5, 5], [5, -5], [6, 4], [-4, -6], [4, 6], [-7, 2], [7, -2]];
   trees.forEach(([tx, ty]) => {
     const p = iso(tx, ty);
     drawTree(p.x, p.y, 10);
@@ -103,6 +128,19 @@ function draw() {
     const s = slots[i];
     drawHouse(s.gx, s.gy, houseLvl, i % 5);
   }
+
+  const pubSlots = [
+    { gx: -4, gy: -4, type: 'school', level: state.levels.school },
+    { gx: 4, gy: -4, type: 'hospital', level: state.levels.hospital },
+    { gx: 4, gy: 4, type: 'shop', level: state.levels.shop },
+    { gx: -4, gy: 4, type: 'gov', level: state.levels.gov },
+    { gx: 0, gy: 6, type: 'park', level: state.levels.park }
+  ];
+  pubSlots.forEach(slot => {
+    if (slot.level > 0) drawPublicBuilding(slot.gx, slot.gy, slot.type, slot.level);
+  });
+
+  drawResidents();
 
   ctx.restore();
   requestAnimationFrame(draw);

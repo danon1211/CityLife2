@@ -29,29 +29,11 @@ function drawIsoBox(gx, gy, w, d, h, colorTop, colorLeft, colorRight) {
 }
 
 function drawHouse(gx, gy, level, style = 0) {
-  const p = iso(gx, gy);
-  const sprite = makeHouseSprite(level);
-  const scale = 2;
-  const w = sprite[0].length * scale;
-  const h = sprite.length * scale;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath();
-  ctx.ellipse(p.x, p.y + 2, w * 0.45, h * 0.15, 0, 0, Math.PI * 2);
-  ctx.fill();
-  drawSprite(sprite, p.x - w / 2, p.y - h, scale);
+  drawIsoHouse(gx, gy, level, style);
 }
 
 function drawPublicBuilding(gx, gy, type, level) {
-  const p = iso(gx, gy);
-  const sprite = makePublicSprite(type, level);
-  const scale = 2;
-  const w = sprite[0].length * scale;
-  const h = sprite.length * scale;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath();
-  ctx.ellipse(p.x, p.y + 2, w * 0.45, h * 0.15, 0, 0, Math.PI * 2);
-  ctx.fill();
-  drawSprite(sprite, p.x - w / 2, p.y - h, scale);
+  drawIsoPublic(gx, gy, type, level);
 }
 
 function drawLamp(x, y) {
@@ -62,6 +44,7 @@ function drawLamp(x, y) {
   ctx.fillStyle = 'rgba(255,235,59,0.2)';
   ctx.beginPath(); ctx.arc(x, y - 20, 8, 0, Math.PI * 2); ctx.fill();
 }
+
 function drawBench(x, y) {
   ctx.fillStyle = '#8d6e63';
   ctx.fillRect(x - 6, y - 2, 12, 3);
@@ -69,6 +52,7 @@ function drawBench(x, y) {
   ctx.fillRect(x - 5, y - 5, 2, 3);
   ctx.fillRect(x + 3, y - 5, 2, 3);
 }
+
 function drawTree(x, y, r) {
   ctx.fillStyle = 'rgba(0,0,0,0.2)';
   ctx.beginPath(); ctx.ellipse(x, y + 2, r, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();

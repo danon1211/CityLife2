@@ -86,29 +86,46 @@ let residents = [];
 function initResidents() {
   residents = [];
   for (let i = 0; i < 20; i++) {
+    const axis = Math.random() > 0.5 ? 'x' : 'y';
+    const pos = Math.random() * 16 - 8;
     residents.push({
-      x: (Math.random() * 10 - 5),
-      y: (Math.random() * 10 - 5),
-      tx: (Math.random() * 10 - 5),
-      ty: (Math.random() * 10 - 5),
-      speed: 0.01 + Math.random() * 0.02,
-      color: ['#ffeb3b', '#ff7043', '#42a5f5', '#ab47bc', '#66bb6a'][Math.floor(Math.random() * 5)]
+      axis,
+      pos,
+      target: Math.random() * 16 - 8,
+      speed: 0.02 + Math.random() * 0.03,
+      color: ['#ffeb3b', '#ff7043', '#42a5f5', '#ab47bc', '#66bb6a'][Math.floor(Math.random() * 5)],
+      wait: Math.random() * 200
     });
   }
 }
 function drawResidents() {
   if (!residents.length) initResidents();
   residents.forEach(r => {
-    r.x += (r.tx - r.x) * r.speed;
-    r.y += (r.ty - r.y) * r.speed;
-    if (Math.hypot(r.tx - r.x, r.ty - r.y) < 0.1) {
-      r.tx = Math.random() * 10 - 5;
-      r.ty = Math.random() * 10 - 5;
+    if (r.wait > 0) { r.wait--; return; }
+    if (r.axis === 'x') {
+      if (Math.abs(r.pos - r.target) < 0.1) {
+        r.target = Math.random() * 16 - 8;
+        r.wait = Math.random() * 300;
+      } else {
+        r.pos += Math.sign(r.target - r.pos) * r.speed;
+      }
+      const p = iso(r.pos, 0);
+      ctx.fillStyle = r.color;
+      ctx.fillRect(p.x - 1, p.y - 4, 2, 4);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(p.x - 1, p.y - 6, 2, 2);
+    } else {
+      if (Math.abs(r.pos - r.target) < 0.1) {
+        r.target = Math.random() * 16 - 8;
+        r.wait = Math.random() * 300;
+      } else {
+        r.pos += Math.sign(r.target - r.pos) * r.speed;
+      }
+      const p = iso(0, r.pos);
+      ctx.fillStyle = r.color;
+      ctx.fillRect(p.x - 1, p.y - 4, 2, 4);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(p.x - 1, p.y - 6, 2, 2);
     }
-    const p = iso(r.x, r.y);
-    ctx.fillStyle = r.color;
-    ctx.fillRect(p.x - 1, p.y - 4, 2, 4);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(p.x - 1, p.y - 6, 2, 2);
   });
 }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Моя Держава</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="game">
+  <div class="top-bar">
+    <button class="settings-btn" onclick="openSettings()">⚙</button>
+    <div class="pill name-block" onclick="renameCountry()">
+      <span class="big">🏳️</span>
+      <div>
+        <div class="country" id="countryName">Новая Держава</div>
+        <div class="stage" id="stageName">Посёлок</div>
+      </div>
+    </div>
+    <div class="pill"><span class="big">💰</span><div><div id="money">0</div><div class="green" id="income">+0 / сек</div></div></div>
+    <div class="pill"><span class="big">👥</span><div><div id="population">0</div><div class="green" id="popGrowth">+0</div></div></div>
+  </div>
+
+  <div class="mood">
+    <div class="mood-label" id="moodText">😊 Довольны жизнью!</div>
+    <div class="mood-bar"><div class="mood-pointer" id="moodPointer" style="left: 76%;"></div></div>
+    <div class="mood-label" id="moodPercent">76%</div>
+  </div>
+
+  <canvas id="scene"></canvas>
+
+  <div class="side-btns">
+    <button class="side-btn" onclick="openWorld()">🌍</button>
+    <button class="side-btn" onclick="openStats()">📊</button>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="panel dev-panel" onclick="openDevelopment()">
+      <div class="dev-title">🏘 Развитие</div>
+      <div class="dev-stage" id="devStage">Этап 1 / 7</div>
+      <div class="progress"><div class="progress-fill" id="devProgress" style="width: 5%"></div></div>
+    </div>
+    <button class="improve-btn" onclick="openDevelopment()">⬆<span>Улучшить</span></button>
+    <button class="enterprises-btn" onclick="openEnterprises()">🏭<span>Предприятия</span></button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <button class="close-btn" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
